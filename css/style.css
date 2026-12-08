@@ -160,3 +160,42 @@ footer .soc a{background:var(--navy);color:#fff}footer .logo b{color:var(--blue)
 @media(max-width:1000px){.ig{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.ig p{max-height:90px;opacity:1}.ig a{aspect-ratio:4/5}}
 @media(max-width:520px){.ig{grid-template-columns:1fr}.slider.pressrow figure{flex-basis:200px;height:270px}}
+
+/* ===== header member button ===== */
+.hbtn{background:var(--gold);color:var(--navy);font:600 14px 'Poppins';padding:10px 20px;border-radius:50px;display:inline-flex;gap:8px;align-items:center;transition:.3s;white-space:nowrap}.hbtn:hover{background:#fff;transform:translateY(-2px)}
+
+/* ===== UPI / QR ===== */
+.qrbox{background:#fff;border-radius:18px;padding:12px;width:min(260px,100%);margin:6px auto 14px;box-shadow:var(--sh);border:3px solid var(--gold)}.qrbox img{width:100%;display:block;border-radius:8px}
+.upi{text-align:center;font-size:16px;color:var(--navy);margin:0 0 4px;word-break:break-all}.apps{text-align:center;color:var(--mut);font-size:13px;margin:0 0 14px}
+.copybtn{background:var(--navy);color:#fff;border:0;border-radius:20px;padding:5px 12px;font:500 12px 'Poppins';cursor:pointer;margin-left:6px}.copybtn:hover{background:var(--blue)}
+.dpay{display:grid;gap:12px;text-align:center}.dpay .b{justify-content:center}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chips2 button{border:2px solid #dfe5f2;background:#fff;border-radius:30px;padding:8px 16px;font:600 14px 'Poppins';color:var(--navy);cursor:pointer;transition:.2s}.chips2 button:hover,.chips2 button.on{background:var(--gold);border-color:var(--gold)}
+.dpay .amt,.dpay input[type=text]{padding:13px 16px;border:2px solid #dfe5f2;border-radius:12px;font:inherit;width:100%;background:#fff}.chips2 .amt{width:110px;padding:8px 12px;border-radius:30px;text-align:center}
+.wlink{color:var(--green);font-weight:600;font-size:14px}.wlink:hover{text-decoration:underline}
+@media(hover:hover) and (pointer:fine){.upiapp{display:none!important}}
+.dn{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}.dn h2{font-size:clamp(28px,3.2vw,40px);color:var(--navy);margin-bottom:14px}.dn p{color:var(--mut);margin-bottom:12px}
+.dcard{background:#fff;border-radius:24px;padding:28px;box-shadow:var(--sh)}
+@media(max-width:900px){.dn{grid-template-columns:1fr}}
+
+/* ===== modal ===== */
+.md{position:fixed;inset:0;background:rgba(5,27,60,.75);z-index:120;display:none;place-items:center;padding:16px;backdrop-filter:blur(3px)}.md.on{display:grid;animation:fi .3s}
+.mb{background:#fff;border-radius:22px;width:min(480px,100%);max-height:92vh;overflow:auto;padding:30px 26px 26px;position:relative}
+.mx{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:var(--gold);cursor:pointer;font-size:16px;z-index:2}
+.ms{display:none}.ms.on{display:block}.ms h3{font-size:24px;color:var(--navy);text-align:center;margin-bottom:6px}.msub{text-align:center;color:var(--mut);font-size:14px;margin-bottom:14px}
+.ms .all{display:block;text-align:center;margin-top:12px;color:var(--blue);font-weight:600;font-size:14px}
+.form.nb{box-shadow:none;padding:6px 0 0;background:transparent}
+.okc{text-align:center;display:grid;gap:12px;justify-items:center;padding:10px 0}.okc i.fa-circle-check{font-size:60px;color:var(--green)}.okc p{color:var(--mut)}
+
+/* ===== home social video section ===== */
+.smed{background:linear-gradient(160deg,#051b3c,#0a2a5e 60%,#14397d)}
+.smv{gap:26px}.smnote{text-align:center;color:#cfdbf6;margin:18px 0 6px;font-size:14px}
+.smh{color:#fff;text-align:center;font-size:24px;margin:34px 0 20px}
+
+/* ===== donate flow + autoplay videos ===== */
+.dform{display:grid;gap:12px}.dform h3{font-size:24px;color:var(--navy);text-align:center}
+.dform input{padding:13px 16px;border:2px solid #dfe5f2;border-radius:12px;font:inherit;width:100%;background:#fff}.dform input:focus{outline:0;border-color:var(--gold)}
+.dform .b{justify-content:center}
+.damtshow{text-align:center;font-size:18px;color:var(--navy)}.damtshow b{color:var(--green)}
+.dback{background:none;border:0;color:var(--blue);font:600 14px 'Poppins';cursor:pointer}
+.vc video{width:100%;height:100%;object-fit:cover;display:block;background:#000}.vc i.fa-expand{width:42px;height:42px;font-size:16px;inset:auto 12px 56px auto;margin:0;opacity:.9}
+.yt video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}

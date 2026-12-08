@@ -11,6 +11,8 @@ EMAIL = "bhartiyaazadsena@gmail.com"
 ADDR = "15 Number Chowk, Barkagaon, Hazaribagh, Jharkhand"
 PIN = "825311"
 WA = "https://wa.me/919304849114"
+UPI = "9304849114-3@ybl"      # UPI ID shown under the QR
+MEMBER_FEE = ""               # e.g. "100" -> membership amount pre-filled in the pay step. Leave "" to let people type the amount.
 
 YT = ["ScVTg3MenwI", "05bBal_41E0"]
 FB = [("v", "1KWgPZgHqf"), ("v", "1AFG7fkNw6"), ("v", "1GNN4tpF7P"), ("v", "1A75nhTfg4"),
@@ -50,8 +52,59 @@ def head(cur, title):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="css/style.css"></head><body>
 <header class="hd"><div class="hd1"><div class="wrap"><a class="logo" href="index.html"><img class="em" src="images/logo.png" alt="BAS logo"><span><b>{P}</b><small>{TAG}</small></span></a>
-<div class="hr">{soc()}<div class="tl"><a href="join.html">Join BAS</a><a href="donate.html">Donate</a></div></div><button class="burger" aria-label="Open menu"><span></span><span></span><span></span></button></div></div>
+<div class="hr">{soc()}<div class="tl"><a href="donate.html">Donate</a></div><a class="hbtn" href="join.html"><i class="fa-solid fa-user-plus"></i> Become a Member</a></div><button class="burger" aria-label="Open menu"><span></span><span></span><span></span></button></div></div>
 <nav class="hd2"><div class="wrap"><ul class="menu">{m}</ul></div></nav></header>'''
+
+def qrcore():
+    return (f'<div class="qrbox"><img src="images/upi-qr.png" alt="Scan this QR with any UPI app"></div>'
+            f'<p class="upi">UPI ID: <b>{UPI}</b> <button type="button" class="copybtn" data-copy="{UPI}"><i class="fa-regular fa-copy"></i> Copy</button></p>'
+            '<p class="apps">Scan with PhonePe · Google Pay · Paytm · BHIM · any UPI app</p>')
+def upilink(tn): return f'upi://pay?pa={UPI}&amp;pn=Bhartiya%20Azad%20Sena&amp;cu=INR&amp;tn={tn}'
+def dpay():
+    chips = ''.join(f'<button type="button" data-a="{a}">₹{a}</button>' for a in (100, 500, 1000, 2100))
+    return ('<div class="dpay" data-tn="Donation">' + qrcore() +
+            f'<div class="chips2">{chips}<input type="number" min="1" inputmode="numeric" placeholder="Other ₹" class="amt" aria-label="Amount"></div>'
+            f'<a class="b y upiapp" href="{upilink("Donation")}"><i class="fa-solid fa-mobile-screen"></i> Pay with UPI app</a>'
+            f'<a class="wlink" href="{WA}?text=Donation%20done%20-%20Bhartiya%20Azad%20Sena.%20Sending%20payment%20screenshot." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Paid? Send the screenshot on WhatsApp for a receipt</a></div>')
+def joinform(cls='form'):
+    return ('<form class="%s jform"><h3>Membership Form</h3><input name="Name" required placeholder="Full name"><input name="Mobile" required type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}" placeholder="Mobile number">'
+            '<input name="Email" type="email" placeholder="Email (optional)"><input name="Village / Address" placeholder="Village / Town"><select name="District"><option value="">Select district</option><option>Hazaribagh</option><option>East Singhbhum</option><option>Ranchi</option><option>Other</option></select>'
+            '<button class="b y">Next – Pay &amp; Join <i class="fa-solid fa-arrow-right"></i></button></form>' % cls)
+def dform(cls='form'):
+    chips = ''.join(f'<button type="button" data-a="{a}">₹{a}</button>' for a in (100, 500, 1000, 2100))
+    return ('<form class="%s dform"><h3>Donation Form</h3><input name="Name" required placeholder="Full name"><input name="Mobile" required type="tel" inputmode="tel" pattern="[0-9+ ]{10,15}" placeholder="Mobile number">'
+            f'<div class="chips2 dchips">{chips}</div><input name="Amount" class="damt" required type="number" min="1" inputmode="numeric" placeholder="Donation amount (₹)">'
+            '<input name="Address" placeholder="Village / Town (optional)">'
+            '<button class="b y">Next – Show QR <i class="fa-solid fa-arrow-right"></i></button></form>' % cls)
+def donpay():
+    return ('<div class="dpay" data-tn="Donation">' + qrcore() +
+            '<p class="damtshow">Amount: <b id="d-amtshow">₹0</b></p>'
+            '<input type="text" id="d-txn" placeholder="UPI transaction / UTR no. (optional)" aria-label="Transaction ID">'
+            f'<a class="b bl upiapp" id="d-upi" href="{upilink("Donation")}"><i class="fa-solid fa-mobile-screen"></i> Pay with UPI app</a>'
+            '<button type="button" class="b y" id="d-done"><i class="fa-solid fa-check"></i> I have paid – Complete Donation</button>'
+            '<button type="button" class="dback" id="d-back"><i class="fa-solid fa-arrow-left"></i> Edit details</button></div>')
+def modal():
+    return ('<div class="md" id="md" aria-hidden="true"><div class="mb"><button class="mx" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>'
+            '<div class="ms" id="m-don1"><p class="msub">Fill your details, then scan the QR and pay.</p>' + dform('form nb') + '</div>'
+            '<div class="ms" id="m-don2"><h3>Scan &amp; Donate</h3><p class="msub">Thank you <b id="d-name"></b>! Scan the QR with any UPI app and pay, then confirm below.</p>' + donpay() + '</div>'
+            '<div class="ms" id="m-don3"><div class="okc"><i class="fa-solid fa-circle-check"></i><h3>Donation Successful!</h3><p>Thank you <b id="d-name2"></b> for your contribution of <b id="d-amt2"></b>. Your support powers the movement. Send the payment screenshot on WhatsApp to get your acknowledgement receipt.</p><a class="b y" id="d-wa" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Send Screenshot on WhatsApp</a></div></div>'
+            '<div class="ms" id="m-join1">' + joinform('form nb') + '</div>'
+            '<div class="ms" id="m-join2"><h3>Pay &amp; Complete Joining</h3><p class="msub">Hello <b id="j-name"></b>, scan the QR and pay the membership amount, then confirm below.</p>' + joinpay() + '</div>'
+            '<div class="ms" id="m-done"><div class="okc"><i class="fa-solid fa-circle-check"></i><h3>Thank you for joining!</h3><p>Your details are ready on WhatsApp. Please press <b>Send</b> there so our office can confirm your membership. We will call you shortly.</p><a class="b y" id="j-wa" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Open WhatsApp</a></div></div>'
+            '</div></div>')
+def joinpay():
+    return ('<div class="dpay" data-tn="Membership">' + qrcore() +
+            f'<input type="number" min="1" inputmode="numeric" placeholder="Amount paid (₹)" class="amt" id="j-amt" value="{MEMBER_FEE}" aria-label="Amount">'
+            '<input type="text" id="j-txn" placeholder="UPI transaction / UTR no. (optional)" aria-label="Transaction ID">'
+            f'<a class="b bl upiapp" href="{upilink("Membership")}"><i class="fa-solid fa-mobile-screen"></i> Pay with UPI app</a>'
+            '<button type="button" class="b y" id="j-done"><i class="fa-solid fa-check"></i> I have paid – Complete Joining</button></div>')
+def socialsec():
+    yts = ''.join(f'<div class="yt rz"><video src="videos/{v}.mp4" poster="videos/{v}.jpg" muted loop playsinline controls preload="metadata" data-auto></video></div>' for v in ("v6", "v3"))
+    fbs = ''.join(f'<a class="fb rv" href="{fburl(k, i)}" target="_blank" rel="noopener"><i class="f fa-brands fa-facebook-f"></i><div><b>{"Watch Video" if k == "v" else "Read Post"} {n + 1}</b><small>Facebook</small></div><i class="ar fa-solid fa-arrow-right"></i></a>' for n, (k, i) in enumerate(FB[:6]))
+    return (sh("BAS on Social Media", c=True, sub="Our latest videos play automatically as you scroll – follow us on YouTube and Facebook.") +
+            f'<div class="fg2 smv">{yts}</div><p class="smnote rv"><i class="fa-solid fa-volume-high"></i> Videos start muted – tap the speaker icon in the player to hear the sound.</p>'
+            f'<h3 class="smh rv">Follow us on Facebook</h3><div class="fg3">{fbs}</div>'
+            f'<div class="bs rv" style="justify-content:center;margin-top:34px"><a class="b y" href="https://youtu.be/{YT[0]}" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Watch on YouTube</a><a class="b o" href="{fburl(*FB[0])}" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Follow on Facebook</a></div>')
 
 def foot():
     return f'''<footer><div class="wrap"><div class="fgd"><div><p class="q">“The poor’s right is our resolve. Now it’s change, not promises.”</p>
@@ -62,7 +115,7 @@ def foot():
 <div><h4>Media Resources</h4><ul><li><a href="gallery.html">Photo Gallery</a></li><li><a href="videos.html">Videos</a></li><li><a href="press.html">Press Clippings</a></li></ul></div>
 <div><h4>Get Involved</h4><ul><li><a href="join.html">Become a Member</a></li><li><a href="donate.html">Donate</a></li><li><a href="contact.html">Contact Us</a></li></ul><h4 style="margin-top:20px">Follow us on</h4>{soc()}</div></div></div>
 <div class="cp"><div class="wrap"><span>©2026 {P}. All rights reserved.</span><span>Inquilab Zindabad · Bharat Mata ki Jai 🇮🇳</span></div></div></footer>
-<a class="wa" href="{WA}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a><button class="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button><script src="js/main.js"></script></body></html>'''
+{modal()}<a class="wa" href="{WA}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a><button class="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button><script src="js/main.js"></script></body></html>'''
 
 def save(f, cur, title, body):
     open(f, 'w', encoding='utf-8').write(head(cur, title) + body + foot())
@@ -147,7 +200,10 @@ def vtl():
 LD = [(49, "Prakash Soni", "National President"), (None, "Sadan Kumar Thakur", "Central General Secretary"),
       (None, "Dr. Awadh Kumar", "Organisation Secretary, Jharkhand"), (None, "Ram Vachan", "District President, East Singhbhum")]
 LEAD = ''.join(f'<div class="lc rv"><div class="im">{f"<img src=images/i{n}.webp alt={chr(34)}{a}{chr(34)} loading=lazy>" if n else "<i class=\"fa-solid fa-user-tie\"></i>"}</div><div class="t"><h3>{a}</h3><p>{b}</p>{soc()}</div></div>' for n, a, b in LD)
-def vcards(n=6): return '<div class="vg">' + ''.join(f'<div class="vc rz" data-v="videos/{v}.mp4"><img src="videos/{v}.jpg" alt="{t}" loading="lazy"><i class="fa-solid fa-play"></i><span>{t}</span></div>' for v, t in VID[:n]) + '</div>'
+def vcards(n=6, auto=False):
+    if auto:
+        return '<div class="vg">' + ''.join(f'<div class="vc rz" data-v="videos/{v}.mp4"><video class="av" src="videos/{v}.mp4" poster="videos/{v}.jpg" muted loop playsinline preload="metadata" data-auto></video><i class="fa-solid fa-expand"></i><span>{t}</span></div>' for v, t in VID[:n]) + '</div>'
+    return '<div class="vg">' + ''.join(f'<div class="vc rz" data-v="videos/{v}.mp4"><img src="videos/{v}.jpg" alt="{t}" loading="lazy"><i class="fa-solid fa-play"></i><span>{t}</span></div>' for v, t in VID[:n]) + '</div>'
 def ytembeds(): return '<div class="fg2">' + ''.join(f'<div class="yt rz"><iframe src="https://www.youtube-nocookie.com/embed/{y}" title="BAS YouTube video" loading="lazy" allowfullscreen></iframe></div>' for y in YT) + '</div>'
 def fbcards():
     return '<div class="fg3">' + ''.join(
@@ -156,7 +212,7 @@ def fbcards():
 def tvbox():
     vi = [VID[1], VID[3], VID[4]]
     return (f'<div class="tvbox rz"><div><h3>BAS TV <span class="live">LIVE</span></h3><p style="margin:12px 0 18px;font-weight:600;color:var(--navy)">Watch the latest news, meetings and programme videos from Bhartiya Azad Sena.</p>{btn("Watch now","videos.html","bl","<i class=\"fa-solid fa-circle-play\"></i>")}</div>'
-            f'<div class="player"><video id="pv" src="videos/v2.mp4" poster="videos/v2.jpg" controls playsinline preload="none"></video></div>'
+            f'<div class="player"><video id="pv" src="videos/v2.mp4" poster="videos/v2.jpg" controls muted autoplay playsinline preload="auto" data-auto></video></div>'
             f'<div class="vl">' + ''.join(f'<div class="vi{" on" if k == 0 else ""}" data-v="videos/{v}.mp4" data-p="videos/{v}.jpg"><img src="videos/{v}.jpg" alt=""><div><b>{t}</b><small>BAS Media</small></div></div>' for k, (v, t) in enumerate(vi)) +
             '<a class="all" href="videos.html">View All Videos →</a></div></div>')
 def evslider(id_):
@@ -192,7 +248,7 @@ hero = f'''<section class="hero"><div class="bg">{''.join(f'<img src="{im(n)}" a
 <h1>New Thinking <span>New Struggle</span><br>New India</h1><p class="lead">Welcome to the official website of {P} – the voice of the poor, workers and farmers. A fight for justice, dignity and rights.</p>
 <div class="vals"><span>Patriotism</span><span>Honesty</span><span>Humanity</span></div><div class="bs">{btn("Join BAS","join.html")}{btn("Donate","donate.html","o")}</div></div></div><div class="dots"></div></section>'''
 tick = '<div class="tick"><div>' + ''.join('<span><i class="fa-solid fa-bullhorn"></i>With truth, with the people</span><span><i class="fa-solid fa-star"></i>Now it’s change, not promises</span><span><i class="fa-solid fa-fire"></i>Work is our identity</span><span><i class="fa-solid fa-hand-fist"></i>Inquilab Zindabad</span>' for _ in range(4)) + '</div></div>'
-home = (hero + tick + sec(tvbox()) +
+home = (hero + tick + sec(tvbox()) + sec(socialsec(), 'dark smed') +
         aboutbas() +
         sec(evslider('evs'), style='padding-top:0') +
         sec(sh("BAS’s Kaam ki Raajneeti", c=True, sub="With the rights of the poor, workers and farmers at the centre, we practise politics of justice, education and locality.") +
@@ -207,8 +263,7 @@ home = (hero + tick + sec(tvbox()) +
         mapsec() +
         sec(sh("Our Journey", c=True, sub="From registration in 2015 to the Assembly election preparations – every step is a step for the people.") + journey(), 'dark') +
         pressmq() +
-        sec(social(), 'alt') +
-        sec(sh("BAS Videos", btn("View All", "videos.html", "y")) + vcards(3)) + cta())
+        sec(sh("BAS Videos", btn("View All", "videos.html", "y")) + vcards(3, auto=True)) + cta())
 save('index.html', 'index.html', 'Home', home)
 
 # ---------------------------------------------------------------- ABOUT
@@ -311,9 +366,8 @@ save('manifesto.html', 'symbol.html', 'Manifesto', manifesto)
 # ---------------------------------------------------------------- JOIN
 join = (ph("Become a Member", "Be part of the change", 32, "Get Involved · Become a Member") +
         sec(sh("Why Join BAS?", c=True, sub="Because change needs people – and people need a voice.") + cards([("fa-bullhorn", "A Real Voice", "Raise your local issues directly with the party."), ("fa-people-group", "A Strong Family", "Join thousands of workers in every district."), ("fa-seedling", "Grow With Us", "Opportunities to lead at village, block and district level."), ("fa-scale-balanced", "Fight for Justice", "Stand for the poor, workers and farmers.")], 'fg4')) +
-        sec(sh("How to Join", c=True) + steps([("fa-pen-to-square", "Fill the Form", "Share your name and mobile number."), ("fa-brands fa-whatsapp", "Send on WhatsApp", "Your details are sent to our office."), ("fa-phone", "We Call You", "Our team calls to welcome you."), ("fa-id-card", "Get Membership", "Receive your membership and join the work.")]).replace('fa-solid fa-brands', 'fa-brands'), 'alt') +
-        sec('<div class="cgrid"><form class="form rv" data-wa="New membership request – Bhartiya Azad Sena"><h3>Membership Form</h3><input name="Name" required placeholder="Full name"><input name="Mobile" required type="tel" placeholder="Mobile number"><input name="Email" type="email" placeholder="Email (optional)">'
-            '<select name="District"><option value="">Select district</option><option>Hazaribagh</option><option>East Singhbhum</option><option>Ranchi</option><option>Other</option></select><button class="b y">Become a Member <i class="fa-solid fa-paper-plane"></i></button></form>'
+        sec(sh("How to Join", c=True) + steps([("fa-pen-to-square", "Fill the Form", "Share your name and mobile number."), ("fa-qrcode", "Scan the QR & Pay", "Pay the membership amount with any UPI app."), ("fa-brands fa-whatsapp", "Confirm on WhatsApp", "Your details and payment are sent to our office."), ("fa-id-card", "Get Membership", "Our team calls you and confirms your membership.")]).replace('fa-solid fa-brands', 'fa-brands'), 'alt') +
+        sec('<div class="cgrid">' + joinform('form rv') +
             f'<div class="rr"><img class="pic" src="{im(34)}" alt="Membership ceremony" style="border-radius:18px;height:100%;object-fit:cover;width:100%;box-shadow:var(--sh)"></div></div>') +
         two(30, "Membership Ceremonies", ["New comrades are welcomed with a joining ceremony at the office or in their own village. Watch some of our recent ceremonies."], rev=True, bt=btn("Watch Videos", "videos.html", "bl"), cls='alt') +
         sec(sh("Member FAQs", c=True) + faq([("Is there a membership fee?", f"Please contact our office on {PH1} for the latest details."), ("Can women and youth join?", "Absolutely. Everyone who believes in our values is welcome."), ("Can I volunteer without being a member?", "Yes – call or WhatsApp us and we will assign you work in your area.")])) +
@@ -323,11 +377,11 @@ save('join.html', 'join.html', 'Become a Member', join)
 # ---------------------------------------------------------------- DONATE
 donate = (ph("Donate", "Your support powers the movement", 11, "Get Involved · Donate") +
           sec(sh("Why Your Support Matters", c=True, sub="Bhartiya Azad Sena is a people’s party. Every contribution keeps our voice strong.") + cards([("fa-bullhorn", "Campaigns", "Rallies, press conferences and outreach."), ("fa-people-roof", "Organisation", "Meetings and committees at every level."), ("fa-print", "Awareness", "Posters, banners and materials."), ("fa-hand-holding-heart", "People’s Cause", "Helping our workers raise people’s issues.")], 'fg4')) +
-          two(13, "How to Donate", ["To donate, please contact our office. We will share the official bank / UPI details and give you a receipt.", f"<b>Call / WhatsApp:</b> {PH1} · {PH2}<br><b>Email:</b> {EMAIL}"], rev=True, bt=f'<a class="b y" href="{WA}" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp Us</a>{btn("Call Now","tel:+919304849114","bl")}', cls='alt') +
+          sec('<div class="dn"><div class="rr"><h2>Donate Online</h2><p>Fill the short form, then scan the QR code with <b>any UPI app</b> – PhonePe, Google Pay, Paytm, BHIM – and contribute any amount you wish. Every rupee goes into building the people’s movement.</p><p>After paying, send the payment screenshot on WhatsApp and we will share an acknowledgement.</p><p><b>Call / WhatsApp:</b> ' + PH1 + ' · ' + PH2 + '<br><b>Email:</b> ' + EMAIL + '</p><div class="bs" style="margin-top:22px"><a class="b y" href="' + WA + '" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp Us</a>' + btn("Call Now","tel:+919304849114","bl") + '</div></div><div class="rl dcard">' + dform('form nb') + '</div></div>', 'alt') +
           sec(sh("Ways to Support", c=True) + cards([("fa-indian-rupee-sign", "Donate", "Contribute any amount you can."), ("fa-user-plus", "Become a Member", "Join and bring your friends."), ("fa-hands-helping", "Volunteer", "Give time in your area."), ("fa-share-nodes", "Spread the Word", "Share our videos and posts.")], 'fg4')) +
-          sec(sh("How It Works", c=True) + steps([("fa-phone", "Contact", "Call or WhatsApp us."), ("fa-file-invoice", "Get Details", "We share official payment details."), ("fa-indian-rupee-sign", "Contribute", "Pay securely."), ("fa-receipt", "Receipt", "Get an acknowledgement.")]), 'dark') +
+          sec(sh("How It Works", c=True) + steps([("fa-phone", "Contact", "Call or WhatsApp us."), ("fa-qrcode", "Scan QR", "Scan the UPI QR on this page."), ("fa-indian-rupee-sign", "Contribute", "Pay any amount securely."), ("fa-receipt", "Receipt", "Get an acknowledgement.")]), 'dark') +
           quote("A small contribution from every worker, a big change for the nation.", "Bhartiya Azad Sena", 11) +
-          sec(sh("Donation FAQs", c=True) + faq([("Is online payment available?", f"Please contact us on {PH1} and we will share the official details."), ("Will I get a receipt?", "Yes, we provide an acknowledgement for every contribution."), ("Who do I talk to?", f"Call {PH1} or {PH2}.")]), 'alt') + cta("Become a Member Too", "Join the movement – because change needs both support and people."))
+          sec(sh("Donation FAQs", c=True) + faq([("Is online payment available?", "Yes. Scan the UPI QR on this page with any UPI app (PhonePe, Google Pay, Paytm, BHIM) and pay any amount."), ("Will I get a receipt?", "Yes, we provide an acknowledgement for every contribution."), ("Who do I talk to?", f"Call {PH1} or {PH2}.")]), 'alt') + cta("Become a Member Too", "Join the movement – because change needs both support and people."))
 save('donate.html', 'donate.html', 'Donate', donate)
 
 # ---------------------------------------------------------------- CONTACT
